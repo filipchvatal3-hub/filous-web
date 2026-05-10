@@ -227,8 +227,7 @@ const ABOUT_DURATION_MS = 7000;
       <input type="hidden" name="_subject" value="Nová poptávka focení z webu" />
       <input type="hidden" name="_captcha" value="false" />
       <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_next" value={`${Astro.site}dekujeme/`} />
-
+<input type="hidden" name="_next" id="form-next" value="/dekujeme/" />
       <div class="form__row">
         <input type="text" name="jmeno_prijmeni" placeholder="Jméno, příjmení *" required />
         <input type="email" name="email" placeholder="E-mail *" required />
@@ -471,5 +470,12 @@ const ABOUT_DURATION_MS = 7000;
     // About slideshow
     const aboutSection = document.querySelector<HTMLElement>('.about-photo');
     initSlideshow('.about-slideshow', 'about-slide', '.about-indicator', 'about-indicator--active', '.about-indicator-progress', aboutSection || document);
+
+// Nastav přesměrování formuláře po odeslání na aktuální doménu
+    const formNext = document.getElementById('form-next') as HTMLInputElement | null;
+    if (formNext) {
+      formNext.value = window.location.origin + '/dekujeme/';
+    }
+
   </script>
 </Layout>
