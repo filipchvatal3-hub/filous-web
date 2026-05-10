@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Děkujeme — poptávka odeslaná"
+  description="Tvoje poptávka byla úspěšně odeslána. Ozvu se ti do 24 hodin."
+>
+  <div class="thank-you">
+    <div class="thank-you__icon-wrap">
+      <div class="thank-you__icon-bg"></div>
+      <i class="ti ti-check thank-you__icon"></i>
+    </div>
+
+    <div class="page-label">— POPTÁVKA ODESLÁNA</div>
+    <h1 class="thank-you__title">Děkuji!</h1>
+
+    <p class="thank-you__lead">
+      Tvoje poptávka byla úspěšně odeslána. Co teď?
+    </p>
+
+    <div class="thank-you__steps">
+      <div class="thank-you__step">
+        <div class="thank-you__step-num">01</div>
+        <div class="thank-you__step-text">
+          <strong>Přečtu si tvoji zprávu</strong>
+          <span>Co nejdřív se podívám, co plánuješ.</span>
+        </div>
+      </div>
+      <div class="thank-you__step">
+        <div class="thank-you__step-num">02</div>
+        <div class="thank-you__step-text">
+          <strong>Ozvu se ti do 24 hodin</strong>
+          <span>E-mailem nebo telefonicky — co bude rychlejší.</span>
+        </div>
+      </div>
+      <div class="thank-you__step">
+        <div class="thank-you__step-num">03</div>
+        <div class="thank-you__step-text">
+          <strong>Doladíme detaily</strong>
+          <span>Datum, místo, styl focení a cenu.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="thank-you__cta">
+      <a href="/" class="btn btn--primary">
+        <i class="ti ti-arrow-left"></i> Zpět na úvod
+      </a>
+      <a href="/#portfolio" class="btn btn--secondary">
+        Prohlédnout portfolio
+      </a>
+    </div>
+  </div>
+</Layout>

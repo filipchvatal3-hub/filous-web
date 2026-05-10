@@ -1,0 +1,475 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { categories, contactInfo, stats } from '../data/site.js';
+import { getImagesForCategory, heroImages, aboutImages } from '../data/images.ts';
+import { countries } from '../data/countries.js';
+
+const categoriesWithImages = categories.map(cat => ({
+  ...cat,
+  images: getImagesForCategory(cat.slug),
+}));
+
+const SLIDE_DURATION_MS = 5000;
+const ABOUT_DURATION_MS = 7000;
+---
+
+<Layout activePage="home">
+  <section id="home" class="hero hero--large">
+    {heroImages.length > 0 ? (
+      <div class="hero__slideshow" data-duration={SLIDE_DURATION_MS}>
+        {heroImages.map((img, i) => (
+          <div class={`hero__slide ${i === 0 ? 'hero__slide--active' : ''}`} data-index={i}>
+            <Image src={img} alt={`Hero ${i + 1}`} class="hero__photo" widths={[800, 1200, 1920, 2400]} sizes="100vw" />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <>
+        <div class="hero__bg"></div>
+        <div class="hero__icon"><i class="ti ti-mountain"></i></div>
+      </>
+    )}
+    <div class="hero__overlay"></div>
+
+    <div class="hero__content">
+      <div>
+        <div class="hero__name">Filip Chvátal</div>
+        <div class="hero__bio">Fotograf a cestovatel z Vysočiny. Fotím vše od hor přes svatby až po motorky.</div>
+      </div>
+      <div class="hero__cta">
+        <a href="#about" class="btn btn--primary">
+          O mně <i class="ti ti-arrow-right"></i>
+        </a>
+        <a href="#contact" class="btn btn--secondary">Kontakt</a>
+      </div>
+    </div>
+
+    {heroImages.length > 1 && (
+      <div class="hero__indicators">
+        {heroImages.map((_, i) => (
+          <button
+            class={`hero__indicator ${i === 0 ? 'hero__indicator--active' : ''}`}
+            data-index={i}
+            aria-label={`Přejít na fotku ${i + 1}`}
+          >
+            <span class="hero__indicator-progress"></span>
+          </button>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section id="portfolio" class="section section--divided">
+    <div class="page-label">— PORTFOLIO</div>
+    <h2 class="section-title">Galerie</h2>
+
+    <div class="galleries">
+      {categoriesWithImages.map(cat => (
+        <div class="gallery" id={`galerie-${cat.slug}`}>
+          <div class="gallery__head">
+            <a href={`/galerie/${cat.slug}`} class="gallery__title-link">
+              <div class="gallery__title-wrap">
+                <span class="gallery__num">{cat.num}</span>
+                <span class="gallery__title">{cat.name}</span>
+                <i class="ti ti-arrow-up-right gallery__title-arrow"></i>
+              </div>
+            </a>
+            <span class="gallery__count">
+              {cat.images.length > 0 ? `${cat.images.length} fotografií` : 'Brzy doplním'}
+            </span>
+          </div>
+
+          {cat.images.length > 0 ? (
+            <>
+              <div class="gallery__grid">
+                {cat.images.slice(0, 4).map((img, i) => (
+                  <a
+                    href={`/galerie/${cat.slug}`}
+                    class="gallery__item gallery__item--clickable"
+                    aria-label={`Otevřít galerii ${cat.name}`}
+                  >
+                    <Image src={img} alt={`${cat.name} — ${i + 1}`} widths={[300, 600]} sizes="(max-width: 768px) 50vw, 25vw" class="gallery__photo" />
+                    <div class="gallery__item-overlay">
+                      <i class="ti ti-arrow-up-right"></i>
+                    </div>
+                  </a>
+                ))}
+              </div>
+              <a href={`/galerie/${cat.slug}`} class="gallery__view-all">
+                Zobrazit celou galerii ({cat.images.length})
+                <i class="ti ti-arrow-right"></i>
+              </a>
+            </>
+          ) : (
+            <div class="gallery__grid">
+              {[1, 2, 3, 4].map(() => (
+                <div class="gallery__item gallery__item--empty">
+                  <i class={`ti ${cat.icon} gallery__item-icon`}></i>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="about" class="section section--divided">
+    <div class="page-label">— O MNĚ</div>
+    <h2 class="section-title">Filip Chvátal</h2>
+
+    <div class="about-grid">
+      <div class="about-photo">
+        {aboutImages.length > 0 ? (
+          <div class="about-slideshow" data-duration={ABOUT_DURATION_MS}>
+            {aboutImages.map((img, i) => (
+              <div class={`about-slide ${i === 0 ? 'about-slide--active' : ''}`} data-index={i}>
+                <Image src={img} alt={`Filip Chvátal ${i + 1}`} widths={[400, 800]} sizes="(max-width: 768px) 100vw, 40vw" class="about-photo__img" />
+              </div>
+            ))}
+
+            {aboutImages.length > 1 && (
+              <div class="about-indicators">
+                {aboutImages.map((_, i) => (
+                  <button
+                    class={`about-indicator ${i === 0 ? 'about-indicator--active' : ''}`}
+                    data-index={i}
+                    aria-label={`Přejít na fotku ${i + 1}`}
+                  >
+                    <span class="about-indicator-progress"></span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <div class="about-photo__bg"></div>
+            <i class="ti ti-user about-photo__icon"></i>
+            <div class="about-photo__caption">
+              <div class="about-photo__name">FILIP CHVÁTAL</div>
+              <div>FOTOGRAF / CESTOVATEL</div>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div>
+        <p class="about-text-lead">
+          Jsem Filip — kluk z Vysočiny, který se nedokáže rozhodnout, jestli ho víc baví hory, motorky, nebo lidé před objektivem. Tak fotím všechno.
+        </p>
+        <p class="about-text-body">
+          K fotografování mě přivedla střední škola — a co začalo jako školní záležitost, rychle přerostlo v něco víc. Dnes je to můj koníček a vášeň, které se věnuji.
+        </p>
+        <p class="about-text-body">
+          Fotografování je pro mě způsob, jak zastavit čas. Ať jde o párový shooting v lese, akci plnou emocí, nebo dramatický záběr na alpském hřebenu — vždycky hledám ten jeden okamžik, který vypráví příběh. Ke každému focení přistupuji, jako bych fotil sám pro sebe. Právě proto mi na výsledku vždycky záleží.
+        </p>
+        <p class="about-text-body">
+          A tu radost, kterou mi fotky dávají? Tu bych rád předával i vám.
+        </p>
+
+        <div class="stats stats--3">
+          <div class="stat">
+            <div class="stat__label">FOCENÍ OD</div>
+            <div class="stat__value">{stats.yearStart}</div>
+          </div>
+          <div class="stat">
+            <div class="stat__label">SPOKOJENÝCH ZÁKAZNÍKŮ</div>
+            <div class="stat__value">{stats.customers}</div>
+          </div>
+          <div class="stat">
+            <div class="stat__label">DOMOV</div>
+            <div class="stat__value">Žďár n. S.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section section--divided">
+    <div class="page-label">— KONTAKT</div>
+    <h2 class="section-title">Pojďme něco vytvořit</h2>
+
+    <p class="contact-intro">
+      Vyber si, jak se mi nejraději ozveš. Nebo mi napiš přes formulář a já se ti ozvu do 24 hodin.
+    </p>
+
+    <div class="contact-cards">
+      <a href={`mailto:${contactInfo.email}`} class="contact-card">
+        <i class="ti ti-mail contact-card__icon"></i>
+        <div>
+          <div class="contact-card__label">E-MAIL</div>
+          <div class="contact-card__value">{contactInfo.email}</div>
+        </div>
+      </a>
+
+      <a href={`tel:+${contactInfo.phoneRaw}`} class="contact-card">
+        <i class="ti ti-phone contact-card__icon"></i>
+        <div>
+          <div class="contact-card__label">TELEFON</div>
+          <div class="contact-card__value">{contactInfo.phone}</div>
+        </div>
+      </a>
+
+      <a href={`https://instagram.com/${contactInfo.instagram}`} target="_blank" rel="noopener" class="contact-card">
+        <i class="ti ti-brand-instagram contact-card__icon"></i>
+        <div>
+          <div class="contact-card__label">INSTAGRAM</div>
+          <div class="contact-card__value">@{contactInfo.instagram}</div>
+        </div>
+      </a>
+    </div>
+
+    <form class="form" action={`https://formsubmit.co/${contactInfo.email}`} method="POST">
+      <div class="page-label" style="margin-bottom: 16px;">— OBJEDNÁVKOVÝ FORMULÁŘ</div>
+
+      <input type="hidden" name="_subject" value="Nová poptávka focení z webu" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_next" value={`${Astro.site}dekujeme/`} />
+
+      <div class="form__row">
+        <input type="text" name="jmeno_prijmeni" placeholder="Jméno, příjmení *" required />
+        <input type="email" name="email" placeholder="E-mail *" required />
+      </div>
+
+      <div class="form__phone">
+        <button type="button" class="form__phone-prefix" id="phone-prefix-btn" aria-label="Vybrat předvolbu země">
+          <span class="form__phone-flag" id="phone-flag">🇨🇿</span>
+          <span class="form__phone-code" id="phone-code">+420</span>
+          <i class="ti ti-chevron-down form__phone-chevron"></i>
+        </button>
+        <input
+          type="tel"
+          id="phone-input"
+          placeholder="731 378 152 *"
+          required
+          inputmode="numeric"
+          autocomplete="tel-national"
+        />
+        <input type="hidden" name="telefon" id="phone-full" />
+
+        <div class="form__phone-dropdown" id="phone-dropdown" hidden>
+          <input type="text" class="form__phone-search" id="phone-search" placeholder="Hledat zemi..." />
+          <div class="form__phone-list" id="phone-list"></div>
+        </div>
+      </div>
+
+      <div class="form__field-group">
+        <label class="form__label">Typ focení *</label>
+        <select name="typ_foceni" required class="form__select-large">
+          <option value="">— Vyber kategorii —</option>
+          {categories.map(cat => (
+            <option value={cat.name}>{cat.name}</option>
+          ))}
+          <option value="Něco jiného">Něco jiného</option>
+        </select>
+      </div>
+
+      <textarea name="zprava" placeholder="Popiš stručně, co plánuješ — datum, místo, počet lidí... *" required></textarea>
+
+      <p class="form__note">Všechna pole jsou povinná. Ozvu se ti do 24 hodin.</p>
+
+      <button type="submit" class="btn btn--primary">
+        Odeslat poptávku <i class="ti ti-arrow-right"></i>
+      </button>
+    </form>
+  </section>
+
+  <script define:vars={{ countries }}>
+    // === Telefonní pole s předvolbami ===
+    const phoneBtn = document.getElementById('phone-prefix-btn');
+    const phoneDropdown = document.getElementById('phone-dropdown');
+    const phoneList = document.getElementById('phone-list');
+    const phoneSearch = document.getElementById('phone-search');
+    const phoneInput = document.getElementById('phone-input');
+    const phoneFlag = document.getElementById('phone-flag');
+    const phoneCode = document.getElementById('phone-code');
+    const phoneFull = document.getElementById('phone-full');
+
+    let selectedCountry = countries[0]; // default = Česko
+
+    function renderCountries(filter = '') {
+      const f = filter.toLowerCase().trim();
+      const filtered = countries.filter(c =>
+        !f || c.name.toLowerCase().includes(f) || c.dial.includes(f) || c.code.toLowerCase().includes(f)
+      );
+      phoneList.innerHTML = filtered.map(c => `
+        <button type="button" class="form__phone-item ${c.code === selectedCountry.code ? 'form__phone-item--active' : ''}" data-code="${c.code}">
+          <span class="form__phone-item-flag">${c.flag}</span>
+          <span class="form__phone-item-name">${c.name}</span>
+          <span class="form__phone-item-dial">+${c.dial}</span>
+        </button>
+      `).join('');
+
+      phoneList.querySelectorAll('.form__phone-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const code = item.dataset.code;
+          selectedCountry = countries.find(c => c.code === code) || countries[0];
+          phoneFlag.textContent = selectedCountry.flag;
+          phoneCode.textContent = '+' + selectedCountry.dial;
+          phoneInput.placeholder = selectedCountry.code === 'CZ' ? '731 378 152 *' : 'Zadej číslo *';
+          closeDropdown();
+          phoneInput.focus();
+          updateFullPhone();
+        });
+      });
+    }
+
+    function openDropdown() {
+      phoneDropdown.hidden = false;
+      phoneSearch.value = '';
+      renderCountries();
+      setTimeout(() => phoneSearch.focus(), 50);
+    }
+
+    function closeDropdown() {
+      phoneDropdown.hidden = true;
+    }
+
+    phoneBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (phoneDropdown.hidden) openDropdown();
+      else closeDropdown();
+    });
+
+    phoneSearch?.addEventListener('input', () => renderCountries(phoneSearch.value));
+
+    document.addEventListener('click', (e) => {
+      if (!phoneDropdown.contains(e.target) && e.target !== phoneBtn) {
+        closeDropdown();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDropdown();
+    });
+
+    // === Formátování čísla na český styl: 731 378 152 ===
+    function formatPhoneNumber(value, countryCode) {
+      const digits = value.replace(/\D/g, '');
+      if (countryCode === 'CZ' || countryCode === 'SK') {
+        // Formát ### ### ###
+        const parts = [];
+        if (digits.length > 0) parts.push(digits.slice(0, 3));
+        if (digits.length > 3) parts.push(digits.slice(3, 6));
+        if (digits.length > 6) parts.push(digits.slice(6, 9));
+        return parts.join(' ');
+      }
+      // Pro ostatní země — skupiny po 3 číslicích
+      return digits.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+    }
+
+    function updateFullPhone() {
+      const digits = phoneInput.value.replace(/\D/g, '');
+      phoneFull.value = digits ? `+${selectedCountry.dial} ${digits}` : '';
+    }
+
+    phoneInput?.addEventListener('input', (e) => {
+      const cursorPos = e.target.selectionStart;
+      const prevValue = e.target.value;
+      const formatted = formatPhoneNumber(prevValue, selectedCountry.code);
+      e.target.value = formatted;
+
+      // Posun kurzoru aby zůstal na rozumném místě
+      const newPos = Math.min(formatted.length, cursorPos + (formatted.length - prevValue.length));
+      e.target.setSelectionRange(newPos, newPos);
+
+      updateFullPhone();
+    });
+
+    phoneInput?.addEventListener('keydown', (e) => {
+      // Povolíme jen číslice, mezery, šipky, backspace, delete, tab
+      const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+      if (allowed.includes(e.key)) return;
+      if (e.metaKey || e.ctrlKey) return; // Cmd+A, Ctrl+C atd.
+      if (!/^\d$/.test(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    // Inicializace
+    if (phoneInput) {
+      phoneFlag.textContent = selectedCountry.flag;
+      phoneCode.textContent = '+' + selectedCountry.dial;
+
+      // Zajistím, že před odesláním je v hidden inputu plný formát
+      const form = phoneInput.closest('form');
+      form?.addEventListener('submit', () => {
+        updateFullPhone();
+      });
+    }
+  </script>
+
+  <script>
+    function initSlideshow(
+      slideshowSelector: string,
+      slideClass: string,
+      indicatorSelector: string,
+      activeIndicatorClass: string,
+      progressSelector: string,
+      indicatorContext: HTMLElement | Document = document
+    ) {
+      const slideshow = document.querySelector<HTMLElement>(slideshowSelector);
+      if (!slideshow) return;
+
+      const slides = slideshow.querySelectorAll<HTMLElement>(`.${slideClass}`);
+      const indicators = indicatorContext.querySelectorAll<HTMLButtonElement>(indicatorSelector);
+      const duration = parseInt(slideshow.dataset.duration || '5000', 10);
+      const activeSlideClass = `${slideClass}--active`;
+
+      let currentIndex = 0;
+      let timer: number | undefined;
+
+      function showSlide(index: number) {
+        slides.forEach((slide, i) => {
+          slide.classList.toggle(activeSlideClass, i === index);
+        });
+        indicators.forEach((ind, i) => {
+          ind.classList.toggle(activeIndicatorClass, i === index);
+          const progress = ind.querySelector<HTMLElement>(progressSelector);
+          if (progress) {
+            progress.style.transition = 'none';
+            progress.style.width = '0%';
+            progress.offsetHeight;
+            if (i === index) {
+              progress.style.transition = `width ${duration}ms linear`;
+              progress.style.width = '100%';
+            }
+          }
+        });
+        currentIndex = index;
+      }
+
+      function nextSlide() {
+        showSlide((currentIndex + 1) % slides.length);
+      }
+
+      function startTimer() {
+        if (timer) clearInterval(timer);
+        timer = window.setInterval(nextSlide, duration);
+      }
+
+      indicators.forEach((indicator, i) => {
+        indicator.addEventListener('click', () => {
+          showSlide(i);
+          startTimer();
+        });
+      });
+
+      if (slides.length > 1) {
+        showSlide(0);
+        startTimer();
+      }
+    }
+
+    // Hero slideshow — indikátory jsou na úrovni .hero (mimo slideshow), takže hledáme v celém document
+    const heroSection = document.querySelector<HTMLElement>('.hero');
+    initSlideshow('.hero__slideshow', 'hero__slide', '.hero__indicator', 'hero__indicator--active', '.hero__indicator-progress', heroSection || document);
+
+    // About slideshow
+    const aboutSection = document.querySelector<HTMLElement>('.about-photo');
+    initSlideshow('.about-slideshow', 'about-slide', '.about-indicator', 'about-indicator--active', '.about-indicator-progress', aboutSection || document);
+  </script>
+</Layout>

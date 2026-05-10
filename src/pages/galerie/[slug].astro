@@ -1,0 +1,159 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { categories } from '../../data/site.js';
+import { getImagesForCategory } from '../../data/images.ts';
+
+export function getStaticPaths() {
+  return categories.map(cat => ({
+    params: { slug: cat.slug },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props;
+const images = getImagesForCategory(category.slug);
+---
+
+<Layout
+  title={`${category.name} — Filip Chvátal`}
+  description={category.description}
+  activePage="portfolio"
+>
+  <div class="gallery-page">
+    <a href="/#portfolio" class="back-link">
+      <i class="ti ti-arrow-left"></i>
+      Zpět na portfolio
+    </a>
+
+    <div class="page-label">— {category.num} GALERIE</div>
+    <h1 class="page-title">{category.name}</h1>
+    <p class="gallery-page__description">{category.description}</p>
+
+    {images.length > 0 ? (
+      <>
+        <div class="gallery-page__count">
+          {images.length} {images.length === 1 ? 'fotografie' : images.length < 5 ? 'fotografie' : 'fotografií'}
+        </div>
+
+        <div class="gallery-page__grid">
+          {images.map((img, i) => (
+            <button
+              class="gallery-page__item"
+              data-gallery={category.slug}
+              data-index={i}
+              data-name={category.name}
+              aria-label={`Otevřít fotku ${i + 1}`}
+            >
+              <Image src={img} alt={`${category.name} — ${i + 1}`} widths={[400, 800, 1200]} sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" class="gallery-page__photo" />
+              <div class="gallery-page__overlay">
+                <i class="ti ti-zoom-in"></i>
+              </div>
+            </button>
+          ))}
+        </div>
+      </>
+    ) : (
+      <div class="gallery-page__empty">
+        <i class={`ti ${category.icon}`} style="font-size: 64px; opacity: 0.3; margin-bottom: 16px; display: block;"></i>
+        <div>Galerie zatím neobsahuje žádné fotografie.</div>
+        <div style="margin-top: 8px; opacity: 0.6;">Brzy doplním.</div>
+      </div>
+    )}
+  </div>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button class="lightbox__close" aria-label="Zavřít">
+      <i class="ti ti-x"></i>
+    </button>
+    <button class="lightbox__nav lightbox__nav--prev" aria-label="Předchozí">
+      <i class="ti ti-chevron-left"></i>
+    </button>
+    <button class="lightbox__nav lightbox__nav--next" aria-label="Další">
+      <i class="ti ti-chevron-right"></i>
+    </button>
+    <div class="lightbox__content">
+      <div class="lightbox__image">
+        <img src="" alt="" class="lightbox__photo" />
+      </div>
+      <div class="lightbox__info">
+        <div class="lightbox__category"></div>
+        <div class="lightbox__counter"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    if (lightbox) {
+      const lightboxPhoto = lightbox.querySelector('.lightbox__photo') as HTMLImageElement;
+      const lightboxCategory = lightbox.querySelector('.lightbox__category') as HTMLElement;
+      const lightboxCounter = lightbox.querySelector('.lightbox__counter') as HTMLElement;
+      const closeBtn = lightbox.querySelector('.lightbox__close') as HTMLElement;
+      const prevBtn = lightbox.querySelector('.lightbox__nav--prev') as HTMLElement;
+      const nextBtn = lightbox.querySelector('.lightbox__nav--next') as HTMLElement;
+
+      let currentGallery: HTMLButtonElement[] = [];
+      let currentIndex = 0;
+
+      function showImage(index: number) {
+        if (currentGallery.length === 0) return;
+        if (index < 0) index = currentGallery.length - 1;
+        if (index >= currentGallery.length) index = 0;
+        currentIndex = index;
+
+        const item = currentGallery[index];
+        const imgInside = item.querySelector('img') as HTMLImageElement | null;
+        const name = item.dataset.name || '';
+
+        if (lightboxPhoto && imgInside) {
+          lightboxPhoto.src = imgInside.src;
+          lightboxPhoto.srcset = imgInside.srcset || '';
+          lightboxPhoto.alt = imgInside.alt;
+        }
+        if (lightboxCategory) {
+          lightboxCategory.textContent = name;
+        }
+        if (lightboxCounter) {
+          lightboxCounter.textContent = `${index + 1} / ${currentGallery.length}`;
+        }
+      }
+
+      function openLightbox(target: HTMLButtonElement) {
+        currentGallery = Array.from(
+          document.querySelectorAll<HTMLButtonElement>('.gallery-page__item')
+        );
+        const idx = currentGallery.indexOf(target);
+        showImage(idx >= 0 ? idx : 0);
+        lightbox.classList.add('lightbox--open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('lightbox--open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('.gallery-page__item').forEach(item => {
+        item.addEventListener('click', () => openLightbox(item));
+      });
+
+      closeBtn?.addEventListener('click', closeLightbox);
+      prevBtn?.addEventListener('click', () => showImage(currentIndex - 1));
+      nextBtn?.addEventListener('click', () => showImage(currentIndex + 1));
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('lightbox--open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') showImage(currentIndex - 1);
+        if (e.key === 'ArrowRight') showImage(currentIndex + 1);
+      });
+    }
+  </script>
+</Layout>
